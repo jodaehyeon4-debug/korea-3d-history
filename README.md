@@ -1,6 +1,7 @@
 # 우리나라 3D 지도와 역사
 
 - `atlas/`: 3D 사회과부도. 실제 땅 높이와 위성사진으로 만든 우리나라 지도로, 초등 5~6학년 사회 공부에 쓴다. 원본 코드는 `atlas/source/`에 있고, 그 안에서 `npm install`과 `npm run build`를 하면 `atlas/app.js`와 `atlas/worker.js`가 다시 만들어진다.
+- `myeongnyang/`: 명량 1597. 울돌목 싸움을 기록 순서대로 보고, 조건을 바꿔 견주고, 직접 지휘해 보는 3D 시뮬레이션. 원본 코드는 `myeongnyang/source/`에 있고, 그 안에서 `npm install`과 `node build.mjs`를 하면 `dist/`에 다시 만들어진다. 싸움의 흐름은 『난중일기』를 따르고, 배의 자리와 크기, 명중률은 추정이다. 글꼴은 송명체와 본고딕(SIL OFL)이다.
 
 ## 자료 출처
 

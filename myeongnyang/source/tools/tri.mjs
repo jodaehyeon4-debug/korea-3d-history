@@ -1,0 +1,4 @@
+import {open,srv} from './shot.mjs';const {b,g}=await open('src/blank.html',320,180);const q=process.argv[2];
+await g.goto(`http://localhost:${srv.address().port}/dist/index.html?still&q=${q}`);await g.waitForFunction('window.__ready',{timeout:200000});
+console.log(q,JSON.stringify(await g.evaluate(()=>{const A=window.__app,v=A.v,o=[];A.start('hist');for(const t of [3,22,60,170,230,310,360,440]){const R=v.render;v.render=()=>{};A.seek(t-1);for(let i=0;i<9;i++)A.frame(.1);v.render=R;A.frame(.1);const I=v.R.info.render,r=[t,I.calls,+(I.triangles/1e6).toFixed(2)];
+ const ob=[['배',v.ships.g],['숲',v.tr],['땅',v.sc.children[1]],['물',v.wa],['효과',v.fx.g]];for(const [n,x] of ob){const p=x.visible;x.visible=false;const R2=v.wa;v.render(v.cam.position.clone().setY(0),50);r.push(n+(+(r[2]-v.R.info.render.triangles/1e6)).toFixed(2));x.visible=p;}o.push(r.join(' '));}return o;})).replace(/","/g,'\n'));await b.close();process.exit();
