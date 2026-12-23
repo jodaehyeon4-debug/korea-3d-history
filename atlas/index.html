@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>3D 사회과부도</title><meta name="claude:search" content="3D 사회과부도 우리나라 지도 지형 기후 행정구역 인구 산업 교통 역사 초등 5학년 6학년 사회">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="위성사진과 실제 땅 높이로 만든 우리나라 3D 사회과부도">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css"></head>
+<body><div id="app">
+<div id="stage"><canvas id="gl" tabindex="0" aria-label="우리나라 3D 지도. 끌어서 움직이고, 두 손가락이나 마우스 바퀴로 확대한다."></canvas><canvas id="lab" aria-hidden="true"></canvas><div id="pop" hidden></div></div>
+<aside id="page" aria-label="설명"><button id="fold" aria-label="설명 접기"><svg viewBox="0 0 20 20"><path d="M12.5 4.5 7 10l5.500 5.500"/></svg></button><div id="pageIn"></div></aside>
+<nav id="tabs" aria-label="단원"></nav>
+<div id="top"><div id="find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.500" cy="8.500" r="5.200"/><path d="m12.500 12.500 4.500 4.500"/></svg><input id="q" type="search" placeholder="산, 섬, 시·군 찾기" aria-label="장소 찾기" autocomplete="off"><ul id="hits" hidden></ul></div></div>
+<div id="tools" role="toolbar" aria-label="도구"></div>
+<div id="styles" role="radiogroup" aria-label="지도 모양"></div>
+<div id="info"><button id="north" aria-label="북쪽을 위로"><svg viewBox="0 0 40 40"><g id="needle"><path d="M20 5 25.500 20h-11z" class="n"/><path d="M20 35 14.500 20h11z" class="s"/></g></svg><span>북</span></button><div id="bar"><i></i><b></b></div></div>
+<div id="sheet" hidden></div><div id="msg" role="status" aria-live="polite" hidden></div>
+<div id="boot"><div><b>3D 사회과부도</b><span id="bootT">지도를 펼치는 중</span><i><u></u></i></div></div>
+</div><dialog id="dlg"></dialog><script type="module" src="app.js"></script></body></html>

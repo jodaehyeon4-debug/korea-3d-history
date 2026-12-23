@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"build":"esbuild app.js --bundle --format=esm --minify --outfile=../app.js && esbuild worker.js --minify --outfile=../worker.js && sed -i 's/export{[^}]*};*//;s/export async/async/' ../worker.js"},"dependencies":{"esbuild":"^0.28.2","three":"^0.180.0"}}
