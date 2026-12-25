@@ -10,10 +10,11 @@
 - 땅의 쓰임: © ESA WorldCover 2021 (CC BY 4.0)
 - 바다 밑: Mapzen 지형 타일(ETOPO1, GEBCO)
 - 경계, 길, 강: © OpenStreetMap contributors, Overture Maps Foundation (ODbL)
+- 지구본과 둘레 나라: NASA Blue Marble, 구름과 밤 사진(three-globe 꾸러미, MIT), 가까운 나라는 위의 위성사진
 - 밤 불빛: NOAA VIIRS, 세계은행 Light Every Night (CC BY 4.0)
 - 인구 분포: Meta와 CIESIN의 고해상도 정주 지도 (CC BY 4.0)
 - 인구: 행정안전부
 - 기후: 기상청, NOAA GHCN-Daily
 - 3D 엔진: three.js (MIT)
 
-옛 나라의 영역과 산맥 선은 어림으로 그린 것이다.
+옛 나라의 영역과 산맥 선은 어림으로 그린 것이다. 문화유산 모형은 알아보기 쉽게 크게 만든 것이고, 거북선처럼 정확한 모습이 전하지 않는 것은 추정이다.

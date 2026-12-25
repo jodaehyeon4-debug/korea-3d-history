@@ -5,8 +5,8 @@ export const TIERS={
   high:{grid:128,color:1024,cache:80,err:1.45,pr:2,win:2048,hwin:1024,shadow:40,lines:1},
   mid:{grid:64,color:1024,cache:44,err:1.7,pr:1.25,win:1024,hwin:768,shadow:24,lines:1},
   low:{grid:32,color:512,cache:30,err:2.4,pr:1,win:1024,hwin:512,shadow:0,lines:.6}};
-export const G={                                      // uniforms shared by everything that touches the ground
-  uEx:{value:2},uSea:{value:0},uTime:{value:0},uSun:{value:new THREE.Vector3(.5,.6,.5).normalize()},uCam:{value:new THREE.Vector3()},
+export const G={uMapA:{value:1},                                     // uniforms shared by everything that touches the ground
+  uEx:{value:2},uEx0:{value:2.5},uSea:{value:0},uTime:{value:0},uSun:{value:new THREE.Vector3(.5,.6,.5).normalize()},uCam:{value:new THREE.Vector3()},
   uStyle:{value:new THREE.Vector3(0,0,1)},uMonth:{value:6},uSeason:{value:0},uContour:{value:0},uFillA:{value:1},uFillSea:{value:0},
   uNoise:{value:null},uNight:{value:null},uClim:{value:null},uRange:{value:new THREE.Vector4(-10,30,0,0)},
   uHN:{value:null},uHF:{value:null},uFN:{value:null},uFF:{value:null},uSh:{value:null},uWin:{value:new THREE.Vector4(0,0,800,0)},
@@ -34,7 +34,7 @@ void main(){
 const TF=COMMON+`
 in vec2 vT;in vec3 vW;in float vH;out vec4 O;
 uniform sampler2D uC,uM,uN,uH,uNoise,uNight,uFN,uFF,uSh;uniform sampler2D uClim;
-uniform vec3 uStyle;uniform vec4 uRange,uFog;uniform vec3 uFogC,uFogC2;uniform float uMonth,uSeason,uContour,uFillA,uFillSea,uShOn,uWater,uQ;uniform vec2 uCamDist;
+uniform vec3 uStyle;uniform vec4 uRange,uFog;uniform vec3 uFogC,uFogC2;uniform float uMonth,uSeason,uContour,uFillA,uFillSea,uShOn,uWater,uQ;uniform vec2 uCamDist;uniform float uEx0,uMapA;
 const float PI=3.14159265;
 vec3 lin(vec3 c){return c*c*(c*.305+.682)+c*.0125;}
 vec3 ramp(float t,vec3 a,vec3 b,vec3 c,vec3 d,vec3 e){t=clamp(t,0.,1.)*4.;return t<1.?mix(a,b,t):t<2.?mix(b,c,t-1.):t<3.?mix(c,d,t-2.):mix(d,e,t-3.);}
@@ -53,7 +53,7 @@ void main(){
   vec2 nh=sign(e)*e*e;float ny=sqrt(max(.02,1.-dot(nh,nh)));
   float dist=length(uCam-vW);vec3 V=(uCam-vW)/dist;
   // slopes flatten out when seen from afar, so the drawn relief is lifted with distance
-  float ex=max(1.,uEx*.85)*mix(1.,(uStyle.y==0.||uStyle.y==4.)?1.9:3.,smoothstep(120.,1300.,dist));vec3 N=normalize(vec3(nh.x*ex,ny,nh.y*ex));
+  float ex=max(1.,uEx0*.85)*mix(1.,(uStyle.y==0.||uStyle.y==4.)?3.4:3.,smoothstep(100.,(uStyle.y==0.||uStyle.y==4.)?800.:1300.,dist));vec3 N=normalize(vec3(nh.x*ex,ny,nh.y*ex));
   float d=uSea-h;float px=fwidth(d);
   float sea=clamp(d/max(px,.35)+.5,0.,1.);
   bool natural=uSea>-1.&&uSea<1.;
@@ -97,7 +97,7 @@ void main(){
       if(S==4){                                   // land use from the satellite classification
         float o=clamp(1.-m.r-m.g-m.b-m.a,0.,1.);vec3 q=m.r*vec3(.095,.29,.105)+m.g*vec3(.86,.62,.13)+m.b*vec3(.70,.10,.09)+o*vec3(.60,.66,.36)+m.a*vec3(.10,.34,.60);
         c=q/max(.3,m.r+m.g+m.b+m.a+o)*(.75+.5*dot(c,vec3(1.6)));}
-      c*=lit*amb*1.28;
+      c*=lit*amb*1.28;{float far=smoothstep(130.,700.,dist)*(S==0?1.:0.);float g=dot(c,vec3(.3,.59,.11));c=max(vec3(0.),mix(vec3(g),c,1.+.28*far))*mix(vec3(1.),vec3(1.42,1.40,1.30),far);}
       if(S==3){float g=dot(c,vec3(.3,.5,.2));float L=texture(uNight,farUV(vW.xz)).r;c=vec3(.012,.018,.034)+g*vec3(.05,.07,.12);
         float det=mix(.62,1.75,m.b)*(.75+.5*nz2.r);c+=pow(L,1.7)*det*mix(vec3(1.05,.42,.10),vec3(1.5,1.12,.66),smoothstep(.25,.95,L))*mix(.36,2.4,smoothstep(30.,460.,dist))*mix(clamp(.25+g*5.5+pow(nz2.g,3.)*1.6,0.,2.2),1.,smoothstep(60.,380.,dist));}
     }else if(S==1){c=lin(hyps(h));float g=mix(1.,lit,.9)*(.9+.2*cav);c*=g*1.04;}
@@ -146,9 +146,9 @@ void main(){
   // air: fades with distance, and the sheet dissolves at its edge
   float hz=1.-exp(-pow(dist/uFog.x,1.6));vec3 fogc=mix(lin(uFogC),lin(uFogC2),clamp(V.y*1.3,0.,1.));
   c=mix(c,fogc,hz*uFog.z);
-  vec2 ed=abs(vW.xz-vec2(0.,-64.))/768.;float rim=smoothstep(.78,.97,max(ed.x,ed.y)+(texture(uNoise,vW.xz*.0031).r-.5)*.10);c=mix(c,lin(uFogC),rim);
+  vec2 ed=abs(vW.xz-vec2(0.,-64.))/768.;float rim=smoothstep(.78,.97,max(ed.x,ed.y)+(texture(uNoise,vW.xz*.0031).r-.5)*.10);
   c=tone(c);
-  O=vec4(c+(nz2.r-.5)*.006,1.);
+  O=vec4(c+(nz2.r-.5)*.006,(1.-rim)*uMapA);
 }`;
 // top-down passes used to build the height window and the shadow window
 const HV=TV.replace('gl_Position=','vW.y=0.;gl_Position=');
@@ -209,7 +209,7 @@ export class Terrain{
   mesh(q,i){const k=q.k+':'+i;let m=this.nodes.get(k);if(m)return m;
     const s=SIZE/2**(q.l+1),cx=q.x*2+(i&1),cy=q.y*2+(i>>1);
     const u={...G,uC:{value:q.C},uH:{value:q.H},uM:{value:q.M},uN:{value:q.N},uTile:{value:new THREE.Vector4(X0+cx*s,Z0+cy*s,s,0)},uQd:{value:new THREE.Vector2(i&1,i>>1)},uMorph:{value:1},uGrid:{value:this.gridN},uCamDist:{value:new THREE.Vector2()}};
-    m=new THREE.Mesh(this.geo,new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:TV,fragmentShader:TF,uniforms:u,side:THREE.DoubleSide}));
+    m=new THREE.Mesh(this.geo,new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:TV,fragmentShader:TF,uniforms:u,side:THREE.DoubleSide,transparent:true}));
     m.frustumCulled=false;m.matrixAutoUpdate=false;m.visible=false;m.u=u;m.box=[X0+cx*s,Z0+cy*s,s,q.mm[i*2],q.mm[i*2+1]];
     m.hm=new THREE.Mesh(this.geoTop,new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:HV,fragmentShader:HF,uniforms:{...u,uGrid:{value:32},uMorph:{value:1}},depthTest:false,side:THREE.DoubleSide}));m.hm.frustumCulled=false;m.hm.matrixAutoUpdate=false;
     this.nodes.set(k,m);this.group.add(m);return m}

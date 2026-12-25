@@ -4,6 +4,8 @@ import {G,TIERS} from './terrain.js';
 import {Line,Fills,Columns,Wind} from './vector.js';
 import {CH,chapters} from './chapters.js';
 import {tools} from './tools.js';
+import {GU} from './globe.js';
+import './more.js';
 export const $=(s,r=document)=>r.querySelector(s);
 export const el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild};
 const store={get(k){try{return localStorage.getItem('atlas.'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('atlas.'+k,v)}catch(e){}}};
@@ -21,7 +23,7 @@ const THEME={sat:'sat',land:'sat',night:'night'};
 const AIR={sat:['#cfdde2','#8fb0c6'],land:['#dbe3dc','#a9bfc4'],night:['#0b1220','#111c33'],hanji:['#e9e0c8','#d9cdb0'],relief:['#e6ecea','#c4d6dc'],blank:['#eceae0','#dcdfdc'],temp:['#eceae0','#dcdfdc'],rain:['#eceae0','#dcdfdc']};
 const air0=new THREE.Color(),air1=new THREE.Color();let airOn=0;
 A.setStyle=(k,user)=>{if(user)A.userStyle=k;if(A.style===k)return;const u=G.uStyle.value;if(A.style===undefined){u.set(A.styles[k],A.styles[k],1)}else{u.set(u.z>=.5?u.y:u.x,A.styles[k],0)}A.style=k;const th=THEME[k]||'paper';if(A.S.lab.theme!==th){A.S.lab.theme=th;A.S.lab.cache.clear()}
-  air0.setStyle(AIR[k][0],THREE.LinearSRGBColorSpace);air1.setStyle(AIR[k][1],THREE.LinearSRGBColorSpace);airOn=1;A.S.sky.material.uniforms.uNightK.value=k==='sat'||k==='land'?1:0;
+  air0.setStyle(AIR[k][0],THREE.LinearSRGBColorSpace);air1.setStyle(AIR[k][1],THREE.LinearSRGBColorSpace);airOn=1;const pap={relief:['#cfd9ae','#a9d2e4'],hanji:['#e3d6b6','#a9b5a8'],blank:['#ebe6d8','#cfe0e6'],temp:['#e4dfd0','#cfe0e6'],rain:['#e4dfd0','#cfe0e6']}[k];if(pap){GU.uPL.value.setStyle(pap[0],THREE.LinearSRGBColorSpace);GU.uPS.value.setStyle(pap[1],THREE.LinearSRGBColorSpace)}A.to('pap',GU.uPaper,pap?1:0,4);A.to('ngt',GU.uNightG,k==='night'?1:0,4);A.S.sky.material.uniforms.uNightK.value=k==='sat'||k==='land'?1:0;
   // cartographic light comes from the north-west, photographs keep the light they were taken in
   A.sunTo(k==='relief'||k==='hanji'||k==='blank'||k==='temp'||k==='rain'?[315,42]:[A.sunAz||138,A.sunEl||38]);
   if(k==='night'&&!A.nightOn){A.nightOn=1;new THREE.TextureLoader().load('data/night.webp',t=>{t.flipY=false;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;t.needsUpdate=true;G.uNight.value=t;A.S.wake()})}
@@ -72,10 +74,12 @@ function tick(dt){let on=false;const near=(a,b,k)=>{const d=b-a;return Math.abs(
   if(A.play)on=A.play(dt)||on;return on}
 
 // view helpers -------------------------------------------------------------
-A.view=(v,ms=1700)=>{const c={x:20,z:-40,d:1420,h:0,p:60,...v};const S=A.S,open=S.W>760&&!$('#app').classList.contains('shut'),ar=(S.W-(open?$('#page').offsetWidth+92:0))/S.H;if(ar<1.2)c.d*=Math.min(1.5,1.2/ar);if(c.d>250){const f=A.shiftK();const w=c.d*f;const h=c.h*Math.PI/180;c.x-=Math.cos(h)*w;c.z-=Math.sin(h)*w}A.S.cam.go(c,ms)};
-A.shiftK=()=>{const W=A.S.W;if(W<761||$('#app').classList.contains('shut'))return 0;const pw=$('#page').offsetWidth,tw=92;const per=2*Math.tan(A.S.cam.cam.fov*Math.PI/360)*(W/A.S.H);return per*((pw-tw)/2)/W};
+const phone=()=>innerWidth<761;
+A.layout=()=>{const S=A.S;if(!S)return;const c=$('#app').classList,shut=c.contains('shut'),pg=$('#page');if(phone()){const cover=(c.contains('peek')?146:pg.offsetHeight)+54;S.cam.offT=[0,(cover-66)/2];A.free=[S.W,S.H-cover-66]}else{const pw=shut?10:pg.offsetWidth;S.cam.offT=[-(pw-92)/2,0];A.free=[S.W-pw-92,S.H]}S.lab.wide=A.fit();S.wake();clearTimeout(A.blk);A.blk=setTimeout(()=>{const R=S.el.getBoundingClientRect();S.lab.block=['#page','#top','#fab','#tools','#styles','#info','#tabs'].map(q=>$(q).getBoundingClientRect()).filter(r=>r.width).map(r=>[r.left-R.left,r.top-R.top,r.right-R.left,r.bottom-R.top]);S.wake()},360)};
+A.fit=()=>{const f=A.free||[A.S.W,A.S.H],ar=f[0]/f[1];return Math.min(1.75,Math.max(1,1.2/ar)*(phone()?A.S.H/f[1]*.92:1))};
+A.view=(v,ms=1700)=>{const c={x:20,z:-40,d:1420,h:0,p:60,...v};c.d*=A.fit();if(c.d>100&&c.d<2600)c.p=Math.min(c.p,v.flat?90:c.p-(c.p>56&&c.p<74?7:0));if(A.first){A.first=0;ms=4200}A.S.cam.go(c,ms)};
 A.at=(o,d,h=0,p=42,ms)=>A.view({x:o.x/100,z:-o.y/100,d,h,p},ms);
-A.exag=(v)=>{A.exV=v;A.to('ex',G.uEx,v,4);const i=$('#exR');if(i){i.value=v;$('#exO').textContent=v+'배'}};
+A.exag=(v)=>{A.exV=v;A.to('ex',G.uEx0,v,4);const i=$('#exR');if(i){i.value=v;$('#exO').textContent=v+'배'}};
 A.say=(t,ms=2600)=>{const m=$('#msg');m.textContent=t;m.hidden=!t;clearTimeout(A.sayT);if(t&&ms)A.sayT=setTimeout(()=>m.hidden=true,ms)};
 let pop=null;A.pop=(o)=>{const p=$('#pop');pop=o;p.hidden=!o;if(!o)return;p.innerHTML=`<button class="x" aria-label="닫기">×</button><b>${o.n}</b>${o.d?`<p>${o.d}</p>`:''}${o.s?`<small>${o.s}</small>`:''}`;$('.x',p).onclick=()=>A.pop(null);A.S.wake()};
 const pv=new THREE.Vector3();function place(){if(!pop)return;const p=$('#pop'),y=Math.max(A.S.ter.heightAt(pop.x/100,-pop.y/100),G.uSea.value)*.001*G.uEx.value;pv.set(pop.x/100,y,-pop.y/100).project(A.S.cam.cam);const off=pv.z>1||Math.abs(pv.x)>1.05||Math.abs(pv.y)>1.05;p.style.visibility=off?'hidden':'';const X=(pv.x*.5+.5)*A.S.W,Y=(.5-pv.y*.5)*A.S.H,w=p.offsetWidth,h=p.offsetHeight;p.style.transform=`translate(${Math.round(X-w/2)}px,${Math.round(Y-h-24)}px)`}
@@ -91,31 +95,32 @@ A.sggAt=(x,z)=>{const a=A.D.admin;if(!a)return null;const f=A.fill('sgg',()=>new
 const IC={flat:'<path d="M3 21h20M5 21V9l8-5 8 5v12"/>'};
 let cur=[null,0];
 A.open=async(id,i=0,opt={})=>{const c=chapters.find(q=>q.id===id)||chapters[0];i=Math.min(i,c.subs.length-1);cur=[c.id,i];const seq=A.seq=(A.seq||0)+1;A.tools&&A.tools.reset();
-  document.documentElement.style.setProperty('--c',c.color);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.id===c.id));const s=c.subs[i];try{history.replaceState(null,'','#'+c.id+(i?'-'+(i+1):''))}catch(e){}
-  A.pop(null);A.play=null;A.wind(false);A.columns(false);A.S.lab.clear();A.onpick=null;A.showFill(null);A.ink(false);A.to('fs',G.uFillSea,0,4);A.to('sea',G.uSea,0,3.2);A.to('fa',G.uFillA,1,6);A.to('con',G.uContour,A.contour?1:0,5);A.showLines({});
+  document.documentElement.style.setProperty('--c',c.color);document.querySelectorAll('#tabs button').forEach(b=>{const o=b.dataset.id===c.id;b.setAttribute('aria-current',o);if(o&&phone()){const t=$('#tabs');t.scrollTo({left:b.offsetLeft-t.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})}});const s=c.subs[i];try{history.replaceState(null,'','#'+c.id+(i?'-'+(i+1):''))}catch(e){}
+  A.pop(null);A.play=null;A.wind(false);A.columns(false);A.S.lab.clear();A.S.props.clear();A.S.live=false;GU.uGrat.value=0;A.S.lift=2;A.onpick=null;A.showFill(null);A.ink(false);A.to('fs',G.uFillSea,0,4);A.to('sea',G.uSea,0,3.2);A.to('fa',G.uFillA,1,6);A.to('con',G.uContour,A.contour?1:0,5);A.showLines({});
   const page=$('#pageIn');page.innerHTML=`<h1>${c.title}</h1><div class="sub" role="tablist">${c.subs.map((q,k)=>`<button role="tab" aria-selected="${k===i}" data-i="${k}">${q.n}</button>`).join('')}</div><div id="body"></div>`;page.scrollTop=0;if(c.subs.length<2)$('.sub',page).remove();
   page.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>A.open(c.id,+b.dataset.i));
   const body=$('#body');const alive=()=>A.seq===seq;try{await s.go(body,A,alive,opt)}catch(e){console.error(e);if(alive())body.append(el('<p>자료를 불러오지 못했다. 인터넷 연결을 확인하고 단원을 다시 눌러 주자.</p>'))}
   if(opt.keep)return;A.S.wake()};
 A.season=(on,m)=>{if(on)A.climate();A.to('season',G.uSeason,on?1:0,3);if(m!==undefined)A.month(m)};
 function ui(){
-  const t=$('#tabs');for(const c of chapters){const b=el(`<button data-id="${c.id}" style="--k:${c.color}">${c.n}</button>`);b.onclick=()=>{$('#app').classList.remove('shut');A.open(c.id)};t.append(b)}
+  const t=$('#tabs');for(const c of chapters){const b=el(`<button data-id="${c.id}" style="--k:${c.color}">${c.n}</button>`);b.onclick=()=>{$('#app').classList.remove('shut');if(phone())$('#app').classList.add('peek');A.open(c.id);A.layout()};t.append(b)}
   const st=$('#styles');for(const[k,n]of[['sat','위성사진'],['relief','땅 높이'],['land','땅 쓰임'],['night','밤 불빛'],['hanji','옛 지도'],['blank','백지도']]){const b=el(`<button role="radio" aria-checked="false" aria-label="${n}" title="${n}" data-k="${k}"><i style="background-image:url(data/s_${k}.webp)"></i>${n}</button>`);b.onclick=()=>A.setStyle(k,true);st.append(b)}
-  $('#fold').onclick=()=>{const s=$('#app').classList.toggle('shut');$('#fold').setAttribute('aria-label',s?'설명 펴기':'설명 접기');A.S.wake()};
-  $('#north').onclick=()=>{const c=A.S.cam.c;A.S.cam.go({h:0,p:Math.max(c.p,50)},700)};
-  if(innerWidth<761)$('#app').classList.add('shut')}
+  $('#fold').onclick=()=>{const L=$('#app').classList,s=L.toggle(phone()?'peek':'shut');$('#fold').setAttribute('aria-label',s?'설명 펴기':'설명 접기');A.layout()};
+  if(phone())$('#app').classList.add('peek');let wasP=phone();addEventListener('resize',()=>{if(phone()!==wasP){wasP=phone();$('#app').classList.remove('shut','peek');if(wasP)$('#app').classList.add('peek')}setTimeout(A.layout,60)});
+  const mn=k=>()=>{const L=$('#app').classList,on=!L.contains(k);L.remove('mt','ms');if(on)L.add(k)};$('#fT').onclick=mn('mt');$('#fS').onclick=mn('ms');for(const q of['#tools','#styles'])$(q).addEventListener('click',e=>{if(e.target.closest('button'))$('#app').classList.remove('mt','ms')});
+  $('#north').onclick=()=>{const c=A.S.cam.c;A.S.cam.go({h:0,p:Math.max(c.p,50)},700)};}
 function hud(d){const c=A.S.cam.c;$('#needle').style.transform=`rotate(${-c.h}deg)`;$('#needle').style.transformOrigin='20px 20px';const per=2*Math.tan(A.S.cam.cam.fov*Math.PI/360)*d/A.S.H,max=per*110;let n=Math.pow(10,Math.floor(Math.log10(max)));for(const k of[5,2])if(n*k<=max){n*=k;break}if(A.barN!==n+per){A.barN=n+per;$('#bar i').style.width=Math.round(n/per)+'px';$('#bar b').textContent=n>=1?n+' km':Math.round(n*1000)+' m'}place()}
 
 async function main(){
   if(!document.createElement('canvas').getContext('webgl2')){boot('이 기기에서는 3D 지도를 띄울 수 없다. 크롬이나 엣지의 새 버전으로 열어 보자.',0);return}
   const tier=autoTier();A.tier=tier;ui();const S=A.S=new Stage($('#gl'),$('#lab'),{tier,keep:QS.has('keep')});S.tasks.add(tick);S.onframe=hud;S.lab.scale=+(store.get('font')||1);
-  G.uEx.value=A.exV=2.5;S.cam.c={x:20,z:-40,d:2100,h:0,p:80};S.cam.t={...S.cam.c};A.setStyle('sat');G.uSeason.value=0;
+  G.uEx0.value=A.exV=2.5;S.cam.c={x:0,z:0,d:24000,h:0,p:80};S.cam.t={...S.cam.c};S.globe.c=[22,20];S.globe.basis();A.first=1;A.setStyle('sat');G.uSeason.value=0;
   const tl=fetch('data/tiles.json').then(r=>r.json());A.tools=tools(A);
-  S.cam.onclick=e=>{const r=S.el.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;const l=S.lab.at(px,py),h=S.cam.hit(e.clientX,e.clientY);if(A.tools.click(h))return;if(l&&!A.onpickFirst){if(typeof l.click==='function')l.click(l);else A.pop({n:l.n||l.t,d:l.click||'',s:l.info||'',x:l.x,y:l.y});return}if(!h)return;if(A.onpick&&A.onpick(h.x,h.z)===true)return;A.where(h)};
-  boot('위성사진을 펴는 중',30);const list=await tl;S.ter.setAvail(list);S.wake();A.climate();
+  S.cam.onclick=e=>{const r=S.el.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;const l=S.lab.at(px,py),h=S.cam.hit(e.clientX,e.clientY);if(A.tools.click(h))return;const pr=S.props.at(px,py);if(pr&&S.props.onpick){S.props.onpick(pr);return}if(l&&!A.onpickFirst){if(typeof l.click==='function')l.click(l);else A.pop({n:l.n||l.t,d:l.click||'',s:l.info||'',x:l.x,y:l.y});return}if(!h)return;if(A.onpick&&A.onpick(h.x,h.z)===true)return;A.where(h)};
+  boot('위성사진을 펴는 중',30);A.S.globe.load(tier,()=>S.wake());const list=await tl;S.ter.setAvail(list);S.wake();A.climate();
   await A.base().catch(e=>console.error(e));boot('산과 바다를 세우는 중',70);
   const t0=performance.now();while(!S.ter.quads.get('0_0_0')?.ready&&performance.now()-t0<25000)await new Promise(r=>setTimeout(r,80));
-  const [id,n]=(location.hash.slice(1)||'land').split('-');await A.open(id,(+n||1)-1);boot('',100);$('#boot').classList.add('off');setTimeout(()=>$('#boot').remove(),700);window.ok=1;
+  A.layout();S.cam.off=[...S.cam.offT];const [id,n]=(location.hash.slice(1)||'land').split('-');await A.open(id,(+n||1)-1);boot('',100);$('#boot').classList.add('off');setTimeout(()=>$('#boot').remove(),700);window.ok=1;
   addEventListener('hashchange',()=>{const[a,b]=location.hash.slice(1).split('-');const i=(+b||1)-1;if(a!==cur[0]||i!==cur[1])A.open(a,i)});
   A.need('place').catch(()=>{});
   S.el.addEventListener('webglcontextlost',e=>{e.preventDefault();A.say('그래픽 장치가 멈췄다. 새로 고침을 눌러 주자.',0)})}
