@@ -1,6 +1,6 @@
 import * as T from 'three';
 // 모든 그림이 함께 쓰는 값(시간·해·안개·그림자·물살)과 셰이더 조각
-export const U={
+export const U={uLC:{value:-999},
   uT:{value:0},uSun:{value:new T.Vector3(.5,.5,.5)},uSunC:{value:new T.Color(1,.9,.7)},uSkyU:{value:new T.Color(.3,.5,.8)},uSkyH:{value:new T.Color(.7,.75,.8)},uGnd:{value:new T.Color(.12,.13,.11)},
   uFogC:{value:new T.Color(.6,.68,.75)},uFogS:{value:new T.Color(1,.8,.55)},uFogD:{value:1/5200},uSky:{value:null},
   uShM:{value:new T.Matrix4()},uSh:{value:null},uShOn:{value:1},uShP:{value:1/2048},

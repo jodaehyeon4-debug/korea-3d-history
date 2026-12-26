@@ -24,7 +24,7 @@ export class Sim{
   constructor(land,o={}){this.land=land;this.o={mode:'rule',seed:1,joseon:13,japan:133,tide:'hist',place:'strait',guns:true,join:true,diff:1,...o};this.R=ROUTE[this.o.place];this.rs=this.o.seed*7919+13|0;this.t=0;this.ev=[];this.ships=[];this.jm=100;this.done=null;this.lost=[0,0];this.brk=0;this.log={};this.f=[0,0];this.q=[0,0,0,0];
     const LS=this.LS=this.o.place=='open'?1050:900;this.vor=this.o.place=='strait'?[[-95,-150,34,1],[-230,-150,28,-1],[-300,-420,38,-1],[-520,-430,32,1],[95,190,30,1],[250,130,26,-1],[-640,-760,42,1],[-60,60,22,-1]]:[];
     const n=this.o.joseon;for(let i=0;i<n;i++){const fl=i==0,k=fl?0:(i-(n)/2)*Math.min(62,760/n)+(i>=n/2?0:-0);const hi=this.o.mode=='hist'&&!fl;const p=pathAt(this.R,fl?LS-60:hi&&i==(n>>1)?LS+185:hi&&i==(n>>1)+1?LS+235:LS+330+(i%2)*26,fl?0:k);this.add(fl?'flag':'panok',1,p[0],p[1],Math.atan2(p[3],-p[2]),{slot:k,name:fl?'대장선(이순신)':i==(n>>1)?'안위의 배':i==(n>>1)+1?'김응함의 배':'판옥선',role:fl?'flag':i==(n>>1)?'an':i==(n>>1)+1?'kim':'line',mor:fl?100:35});}
-    const m=this.o.japan;let k=0;for(let i=0;i<m;i++){const kd=i>=m-10?'small':(i>24&&i%19==7)?'ata':'seki';const op=this.o.place=='open',AB=op?15:5,row=k/AB|0,c=k%AB-(AB-5)/2;k++;const s=(op?430:210)-row*47-this.r()*14,w=s>-1300?26:40;const p=pathAt(this.R,s,(c-2)*w+(this.r()-.5)*9);this.add(kd,0,p[0],p[1],Math.atan2(-p[3],p[2]),{slot:(c-2)*w,mor:70+this.r()*25,name:i==11?'마다시의 배':'일본 배',role:i==11?'boss':i<30?'van':'main',agg:this.r()});}
+    const m=this.o.japan;let k=0;for(let i=0;i<m;i++){const kd=i>=m-10?'small':(i>24&&i%19==7)?'ata':'seki';const op=this.o.place=='open',AB=op?15:5,row=k/AB|0,c=k%AB-(AB-5)/2;k++;const s=(op?430:this.o.mode=='hist'?430:210)-row*47-this.r()*14,w=s>-1300?26:40;const p=pathAt(this.R,s,(c-2)*w+(this.r()-.5)*9);this.add(kd,0,p[0],p[1],Math.atan2(-p[3],p[2]),{slot:(c-2)*w,mor:70+this.r()*25,bo:this.o.mode=='hist'?1.35:1,name:i==11?'마다시의 배':kd=='ata'?'아타케부네':kd=='small'?'고바야':'세키부네',role:i==11?'boss':i<30?'van':'main',agg:this.r()});}
     this.ships.forEach(s=>s.v=s.sd?0:2);this.tide=tideAt(clock(0),this.o.tide)*1.18*(this.o.place=='open'?.8:1);}
   r(){let t=this.rs+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;}
   add(kind,sd,x,z,h,e){const c=SPEC[kind];this.ships.push({id:this.ships.length,kind,sd,x,z,h,v:0,vx:0,vz:0,hp:c.hp,crew:1,mor:80,st:'ok',tt:0,anc:sd==1,rl:[this.r()*6,this.r()*6,this.r()*4],ar:this.r()*2,fire:0,ph:this.r()*6.28,oar:0,sail:0,roll:0,grap:-1,ord:null,seed:this.r(),aim:-1,act:0,kills:0,...e});}
@@ -44,15 +44,15 @@ export class Sim{
     if(on('all',286))J.forEach((s,i)=>{if(s.role=='line'){s.ord={s:LS-20+(i%2)*16,l:s.slot};s.mor=85;s.anc=false;}});
     if(on('boss',276)){const b=this.ships.find(s=>s.role=='boss');if(b&&b.st=='ok'){b.hp=0;this.kill(b,J[0].id);}this.jm-=18;this.emit('boss',{x:b.x,z:b.z,id:b.id});}
     if(on('turn',300))this.emit('turn',{});
-    if(on('charge',352)){J.forEach((s,i)=>{s.ord={s:LS-420-(i%3)*30,l:s.slot*.62};s.bo=1.3;s.anc=false;s.mor=100;});this.emit('charge',{});}
-    if(on('rout',372)){this.jm=0;this.emit('rout',{});}
-    if(on('press',412))J.forEach((s,i)=>{s.ord={s:LS-620-(i%3)*40,l:s.slot*.4};});}
+    if(on('charge',352)){J.forEach((s,i)=>{s.ord={s:LS-420-(i%3)*30,l:s.slot*.62};s.bo=1.5;s.anc=false;s.mor=100;});this.emit('charge',{});}
+    if(on('rout',372)){this.jm=0;this.ships.forEach(s=>{s.bo=s.sd?1.7:2.1+s.seed*.4;});this.emit('rout',{});}
+    if(on('press',412))J.forEach((s,i)=>{s.ord={s:LS-760-(i%3)*40,l:s.slot*.4};});}
   /** 지휘 모드: 초요기로 부르면 가까운 배부터 셋씩 합류 */
   call(n=3){const J=this.ships.filter(s=>s.sd==1&&s.st=='ok'&&!s.join&&s.kind!='flag'),o=['an','kim'];J.sort((a,b)=>(o.includes(b.role)-o.includes(a.role))||Math.abs(a.slot)-Math.abs(b.slot));const k=J.slice(0,n);k.forEach((s,i)=>{s.join=1;s.mor=Math.max(85,s.mor);s.anc=false;s.ord={s:this.LS-24+(i%2)*18,l:s.slot};});this.emit('signal',{id:0});return k;}
   order(ids,o){let i=0;const L=ids.map(id=>this.ships[id]).filter(s=>s&&s.st=='ok'&&(s.join||s.kind=='flag'));L.sort((a,b)=>a.slot-b.slot);for(const s of L){const k=(i-(L.length-1)/2);if(o.x!==undefined){const [ps,pl]=project(this.R,o.x,o.z);s.ord={s:ps+(i%2)*10,l:pl+k*48};}else if(o.d!==undefined){const [ps,pl]=project(this.R,s.x,s.z);s.ord={s:ps-o.d,l:o.d?pl*(o.d>0?.92:1):pl};}else if(o.line!==undefined)s.ord={s:this.LS-o.line+(i%2)*14,l:k*52};s.anc=false;i++;}return L.length;}
   felled(i){const s=this.ships[this.ant?.[i]];if(s&&s.st=='ok'){s.hp=0;this.kill(s,0);}}
   cap(){ // 재현에서만: 기록된 31척에 맞춤
-    if(this.o.mode!='hist')return true;const t=this.t,m=t<150?3:t<230?8:t<300?12:t<360?17:t<450?28:31;return this.lost[0]<m;}
+    if(this.o.mode!='hist')return true;const t=this.t,m=t<110?3:t<160?6:t<230?10:t<300?14:t<360?18:t<450?28:31;return this.lost[0]<m;}
   kill(s,by){if(s.st!='ok')return;s.st='sink';s.tt=0;this.lost[s.sd]++;if(by>=0&&this.ships[by])this.ships[by].kills++;if(s.sd==0){this.jm-=this.o.mode=='hist'?0:(s.role=='boss'?14:this.o.mode=='cmd'?1.15:1.75)*133/this.o.japan;if(s.role=='boss'&&this.o.mode!='hist')this.emit('boss',{x:s.x,z:s.z,id:s.id});}else{this.ships.forEach(o=>{if(o.sd==1)o.mor-=s.kind=='flag'?45:9;});if(s.kind=='flag')this.emit('flaglost',{});}this.emit('sink',{id:s.id,x:s.x,z:s.z});for(const o of this.ships)if(o.grap==s.id)o.grap=-1;}
   step(){const dt=DT,h=clock(this.t);this.tide=tideAt(h,this.o.tide)*1.18*(this.o.place=='open'?.8:1);this.vs=Math.min(3,Math.abs(this.tide)*.62)*Math.sign(this.tide||1);
     if(this.o.mode=='hist')this.script();const S=this.ships,A=S.filter(s=>s.st=='ok'),J=A.filter(s=>s.sd==1),W=A.filter(s=>s.sd==0),hist=this.o.mode=='hist';
@@ -102,7 +102,7 @@ export class Sim{
       if(s.fire>0){s.hp-=dt*(s.sd?.25:1.25)*s.fire;s.fire+=dt*(s.sd?-.12:.035);if(s.fire>1)s.fire=1;if(s.fire<0)s.fire=0;if(s.hp<=0){if(this.cap())this.kill(s,s.fb??-1);else{s.hp=5;s.fire=0;}}}
     }
     // 사격
-    for(const s of J){if(s.st!='ok')continue;const gl=this.o.guns;let near=null,nd=1e9;for(let b=0;b<3;b++)s.rl[b]-=dt*(this.drum>this.t?1.7:1);s.ar-=dt*(this.drum>this.t?1.7:1);const cd=Math.cos(s.h),sd=-Math.sin(s.h);const best=[null,null,null],bs=[1e9,1e9,1e9];const foc=s.foc??-1;
+    for(const s of J){if(s.st!='ok')continue;const gl=this.o.guns;let near=null,nd=1e9;for(let b=0;b<3;b++)s.rl[b]-=dt*(this.drum>this.t?1.7:1)*(hist&&s.kind=='flag'&&this.t<230?1.8:1);s.ar-=dt*(this.drum>this.t?1.7:1);const cd=Math.cos(s.h),sd=-Math.sin(s.h);const best=[null,null,null],bs=[1e9,1e9,1e9];const foc=s.foc??-1;
       for(const w of W){if(w.st!='ok')continue;const dx=w.x-s.x,dz=w.z-s.z,d=Math.hypot(dx,dz);if(d<nd){nd=d;near=w;}if(d>360)continue;const f=(dx*cd+dz*sd)/d,r=(-dx*sd+dz*cd)/d,a=f>.8?2:r>.45?0:r<-.45?1:-1;if(a<0)continue;const sc=d*(w.id==foc?.2:1)*(w.kind=='ata'?.8:1);if(sc<bs[a]){bs[a]=sc;best[a]=w;}}
       if(gl)for(let b=0;b<3;b++){const w=best[b];if(!w||s.rl[b]>0)continue;s.rl[b]=(b==2?15:12)+this.r()*5;const n=b==2?2:6;s.act=1;s.roll+=(b==0?-1:b==1?1:0)*.035;
         for(let g=0;g<n;g++){const d=Math.hypot(w.x-s.x,w.z-s.z),hit=this.r()<((hist?.60:.44)*(1-d/400)+.04)*(w.kind=='small'?.7:1)*(rout&&!hist?.22:1),lx=b==2?13:[-7.8,-5.5,.2,2.4,4.6,6.8][g],lz=b==2?(g-.5)*3.4:(b==0?5.2:-5.2);const big=b==2||this.r()<.14;

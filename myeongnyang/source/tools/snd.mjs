@@ -1,0 +1,8 @@
+// 소리를 녹음하듯 계산해 크기를 잰다
+import {open,srv} from './shot.mjs';import {build} from 'esbuild';await build({entryPoints:['src/audio.js'],bundle:true,format:'iife',globalName:'M',outfile:'/tmp/au.js'});import fs from 'fs';
+const {b,g}=await open('src/blank.html',100,100);await g.evaluate(fs.readFileSync('/tmp/au.js','utf8')+';window.M=M');
+const r=await g.evaluate(async()=>{const T=40,C=new OfflineAudioContext(2,48000*T,48000);window.AudioContext=function(){return C;};const s=new M.Snd;s.start();const P=[];
+ for(let t=.1;t<T-.1;t+=.1){const q=t;C.suspend(Math.round(q*375)/375).then(()=>{const k=q<6?0:q<14?.3:q<30?1:.1;s.tick(3.5,k,q<30?60:300);if(q>=6&&q<14&&Math.random()<.12)s.ev('cannon',60+Math.random()*200,0);if(q>=14&&q<30){if(Math.random()<.7)s.ev('cannon',40+Math.random()*250,Math.random()-.5);if(Math.random()<.5)s.ev('gun',40+Math.random()*120,0);if(Math.random()<.4)s.ev('splash',80,0);if(Math.random()<.2)s.ev('crash',60,0);}if(Math.abs(q-32)<.05)s.ev('horn',0,0);if(Math.abs(q-37)<.05)s.ev('gong',0,0);C.resume();});}
+ const B=await C.startRendering(),L=B.getChannelData(0),o=[];let clip=0;for(let i=0;i<T;i++){let e=0,p=0;for(let k=i*48000;k<(i+1)*48000;k++){e+=L[k]*L[k];p=Math.max(p,Math.abs(L[k]));if(Math.abs(L[k])>=.999)clip++;}o.push((10*Math.log10(e/48000)).toFixed(0)+'/'+p.toFixed(2));}
+ const n=48000*T,u8=new Int16Array(n);for(let i=0;i<n;i++)u8[i]=Math.max(-1,Math.min(1,L[i]))*32767;let bs='';const by=new Uint8Array(u8.buffer);for(let i=0;i<by.length;i+=32768)bs+=String.fromCharCode(...by.subarray(i,i+32768));return {o,clip,w:btoa(bs)};});
+fs.writeFileSync('/tmp/a.raw',Buffer.from(r.w,'base64'));console.log(r.o.join(' '),'clip',r.clip);await b.close();process.exit();
