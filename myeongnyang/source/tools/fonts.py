@@ -27,3 +27,5 @@ def mk(files,out):
 N=R+'node_modules/';mk(glob.glob(N+'@fontsource/song-myung/files/*-400-normal.woff2'),R+'dist/mj.woff2')
 
 mk(glob.glob(N+'@fontsource-variable/noto-sans-kr/files/*wght-normal.woff2'),R+'dist/go.woff2')
+
+mk(glob.glob(N+'@fontsource/gowun-batang/files/*latin-700-normal.woff2'),R+'dist/num.woff2')

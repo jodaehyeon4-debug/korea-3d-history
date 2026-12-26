@@ -1,6 +1,6 @@
 import * as T from 'three';
 // 모든 그림이 함께 쓰는 값(시간·해·안개·그림자·물살)과 셰이더 조각
-export const U={uLC:{value:-999},
+export const U={uFl:{value:new T.Vector4(0,0,0,0)},uLC:{value:-999},
   uT:{value:0},uSun:{value:new T.Vector3(.5,.5,.5)},uSunC:{value:new T.Color(1,.9,.7)},uSkyU:{value:new T.Color(.3,.5,.8)},uSkyH:{value:new T.Color(.7,.75,.8)},uGnd:{value:new T.Color(.12,.13,.11)},
   uFogC:{value:new T.Color(.6,.68,.75)},uFogS:{value:new T.Color(1,.8,.55)},uFogD:{value:1/5200},uSky:{value:null},
   uShM:{value:new T.Matrix4()},uSh:{value:null},uShOn:{value:1},uShP:{value:1/2048},
@@ -9,7 +9,7 @@ export const U={uLC:{value:-999},
 };
 export const COMMON=/*glsl*/`
 precision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;
-uniform float uT;uniform vec3 uSun,uSunC,uSkyU,uSkyH,uGnd,uFogC,uFogS;uniform float uFogD;
+uniform float uT;uniform vec3 uSun,uSunC,uSkyU,uSkyH,uGnd,uFogC,uFogS;uniform float uFogD;uniform vec4 uFl;vec3 flash(vec3 w,vec3 n){vec3 d=uFl.xyz-w;float q=dot(d,d);return vec3(1.,.50,.17)*uFl.w*max(dot(n,d/sqrt(q+.01))*.65+.35,0.)/(1.+q*.014);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.1;a*=.5;}return s;}

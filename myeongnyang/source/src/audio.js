@@ -18,6 +18,9 @@ export class Snd{
     if(k=='arrow'&&d<150&&this.ok(k,.25))this.noise(t,3800,1300,.3,.16*n,pan,'bandpass',.2);
     if(k=='splash'&&this.ok(k,.09))this.noise(t,1600*f+300,320,1.1,.5*n,pan,'lowpass',.3);
     if(k=='crash'&&this.ok(k,.12)){this.noise(t,1300*f+200,140,.5,.8*n,pan,'lowpass',.5);for(let i=0;i<4;i++)this.noise(t+.03+Math.random()*.25,2600,700,.05,.45*n,pan,'bandpass',.3);}
+    if(k=='tap'){const q=this.c.currentTime;this.tone(q,1150,760,.05,.16,'triangle',.001,.15);this.noise(q,3200,1500,.03,.14,0,'bandpass',.1);}
+    if(k=='drum'){const q=this.c.currentTime;this.tone(q,170,84,.5,.42,'triangle',.002,.6);this.noise(q,1700,300,.12,.5,0,'lowpass',.4);}
+    if(k=='sunk'){const q=this.c.currentTime,g=d<1e8?1/(1+d/400):.4;this.tone(q,140,58,.9,.55*g,'triangle',.003,.9);this.noise(q+.08,900,130,1.6,.5*g,0,'lowpass',.9);for(let i=0;i<6;i++)this.noise(q+.1+Math.random()*.7,2300,600,.06,.4*g,0,'bandpass',.4);}
     if(k=='horn')for(const [a,b,c] of[[0,196,1.5],[1.6,233,.8],[2.3,196,2.2]]){this.tone(this.c.currentTime+a,b*.97,b,c,.26,'sawtooth',.12,1);this.tone(this.c.currentTime+a,b*1.5,b*1.503,c,.12,'triangle',.15,1);}
     if(k=='gong'){const q=this.c.currentTime;for(const [a,b] of[[118,.3],[187,.18],[263,.12],[391,.07]])this.tone(q,a*1.01,a,4.5,b,'sine',.01,1);}}
   tick(sp,int,near){if(!this.on)return;const t=this.c.currentTime,s=(p,v,k=.6)=>p.setTargetAtTime(v,t,k);const h=Math.max(.12,1/(1+near/160));s(this.sea.a.gain,.09+.15*h);s(this.roar.a.gain,.34*h*Math.min(1,sp/4.5));s(this.hiss.a.gain,(.02+.07*Math.min(1,sp/4.5))*h);s(this.roar.fl.frequency,120+sp*46);

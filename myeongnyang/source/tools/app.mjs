@@ -7,5 +7,5 @@ for(const a of L){const [k,...r]=a.split(':'),v=r.join(':');const st=await g.eva
   else if(k=='title')f(1,.1);else if(k=='cmd'||k=='see'){const R=A.v.render;A.v.render=()=>{};const n=+v*4;for(let i=0;i<n;i++)A.frame(.25);A.v.render=R;A.frame(.05);}
   else if(k=='js'){await eval('(async()=>{'+v+'})()');A.frame(.05);}
   const I=A.v.R.info.render;return [I.calls,(I.triangles/1e6).toFixed(2),A.sim.t.toFixed(1),A.sim.lost.join('/'),A.sim.alive];},k,v);
-  await new Promise(r=>setTimeout(r,2300));await g.evaluate(()=>{document.querySelector('#chap').className='';});await g.screenshot({path:`/tmp/${out}${String(i).padStart(2,"0")}.jpg`,type:'jpeg',quality:84});console.log(out+i,a.slice(0,40),st.join(' '));i++;}
+  await g.addStyleTag({content:'#chap{transition:none!important}'});await g.evaluate(k=>{if(!k)document.querySelector('#chap').className='';},process.env.CHAP||'');await g.screenshot({path:`/tmp/${out}${String(i).padStart(2,"0")}.jpg`,type:'jpeg',quality:84});console.log(out+i,a.slice(0,40),st.join(' '));i++;}
 await b.close();process.exit();

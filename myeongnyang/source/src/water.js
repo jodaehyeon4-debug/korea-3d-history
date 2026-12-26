@@ -47,9 +47,9 @@ export function water(q,foam,refl){
     if(uRO>.5){vec4 p=uRM*vec4(vW.x,0.,vW.z,1.);vec2 uv=p.xy/p.w*.5+.5+s*vec2(.05,.09)/(1.+D*.0035);vec4 c=texture(tR,clamp(uv,.002,.998));rf=mix(rf,c.rgb,c.a);}
     float sh=shadow(vec3(vW.x,.3,vW.z),vec3(0,1,0));vec3 am=uSkyU*.55+uSkyH*.45;
     // 물빛: 깊은 곳은 청록, 얕은 갯골은 뿌연 흙빛
-    vec3 deep=vec3(.012,.062,.066),mid=vec3(.045,.135,.118),shal=vec3(.23,.21,.135);float k=exp(-max(dep,0.)*.13);vec3 body=mix(deep,mid,k*.8+.24*smoothstep(1.5,4.5,sp));body=mix(body,shal,exp(-max(dep,0.)*.75)*.85);
+    vec3 deep=vec3(.008,.047,.054),mid=vec3(.028,.112,.104),shal=vec3(.17,.15,.10);float k=exp(-max(dep,0.)*.13);vec3 body=mix(deep,mid,k*.8+.24*smoothstep(1.5,4.5,sp));body=mix(body,shal,exp(-max(dep,0.)*.75)*.85);
     float ss=pow(max(dot(-V,vec3(uSun.x,uSun.y*.2,uSun.z)),0.),3.)*clamp(.35+vL*.9+dot(s,normalize(uSun.xz))*.8,0.,1.6);
-    vec3 col=body*(am*1.25+uSunC*sh*(.33*uSun.y+.12))+vec3(.02,.115,.085)*uSunC*ss*.55*sh;col=mix(col,rf,F);
+    vec3 col=body*(am*1.25+uSunC*sh*(.33*uSun.y+.12))+vec3(.02,.115,.085)*uSunC*ss*.55*sh;col=mix(col,rf,F);col+=flash(vec3(vW.x,0.,vW.z),n)*(.05+.35*F+.10*max(s.x+s.y,0.));
     vec3 H=normalize(V+uSun);float a2=rough*rough;a2=max(a2*a2,.0004);float nh=max(dot(n,H),0.),dn=nh*nh*(a2-1.)+1.;float vh=max(dot(V,H),0.);col+=uSunC*sh*min(a2/(3.1416*dn*dn),60.)*(.02+.98*pow(1.-vh,5.))*.32*smoothstep(0.,.12,uSun.y)/(max(nv,.12)*3.);
     // 거품
     vec2 wu=(w-uWakeA.xy)/(uWakeA.z*2.)+.5;vec2 we=smoothstep(vec2(0.),vec2(.04),wu)*smoothstep(vec2(0.),vec2(.04),1.-wu);float fo=texture(uWake,wu).r*we.x*we.y;

@@ -1,0 +1,6 @@
+// 화면 글만 빨리 찍기: 화질 0, 여러 화면을 한 번에. node tools/ui.mjs WxH out
+import {open,srv} from './shot.mjs';const [wh,out]=process.argv.slice(2),[w,h]=wh.split('x').map(Number);const {b,g}=await open('src/blank.html',w,h);await g.evaluateOnNewDocument('window.__shot=1');await g.goto(`http://localhost:${srv.address().port}/dist/index.html?still&q=0`);await g.waitForFunction('window.__ready',{timeout:60000});await g.addStyleTag({content:'*{transition:none!important;animation:none!important}#load{display:none!important}'});
+let i=0;const sh=async()=>{await g.evaluate(()=>{const p=__app;p.frame(.05);});await g.screenshot({path:`/tmp/${out}${i++}.jpg`,type:'jpeg',quality:86});},E=f=>g.evaluate(f);
+const quick="const R=__app.v.render;__app.v.render=()=>{};for(let i=0;i<n;i++)__app.frame(.1);__app.v.render=R;",run=n=>g.evaluate(new Function('n',quick),n);
+await sh();await E(()=>{__app.start('hist');__app.seek(226);});await run(20);await sh();await E(()=>{__app.showCard(0);});await sh();await E(()=>{__app.start('title');__app.what();});await sh();await E(()=>__app.brief());await sh();await E(()=>document.querySelector('#src').click());await sh();
+await E(()=>{localStorage.removeItem('mn_hint');__app.start('cmd',{diff:2.2,seed:4});});await run(300);await sh();await E(()=>{const s=__app.sim;s.done='win';s.lost[0]=34;__app.finish();});await sh();await b.close();process.exit();

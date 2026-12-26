@@ -14,9 +14,9 @@ export class FX{
      void main(){float fl=smoothstep(-.4,1.6,vW.y);if(vK>2.5){float r=length(vQ);float g=vK>3.5?smoothstep(1.,.2,r):exp(-r*r*5.)+.5*exp(-r*r*30.);o=vec4(vC*g*vA,0.);return;}
       vec4 t=texture(tP,vU);float c=cos(vR),s=sin(vR);vec2 n2=mat2(c,s,-s,c)*(t.xy*2.-1.);
       vec3 rt=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),up=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]),fw=normalize(cameraPosition-vW);vec3 n=normalize(rt*n2.x+up*n2.y+fw*.75);
-      if(vK<.5){float a=t.a*vA*fl;vec3 v=-fw;float bk=pow(max(dot(v,uSun),0.),3.);vec3 L=uSunC*(max(dot(n,uSun)*.6+.4,0.)*.62+bk*.55*(1.-t.a*.6))+amb(n)*1.1;vec3 cl=haze(vC*L,vW);o=vec4(cl*a,a);}
+      if(vK<.5){/* 연기가 옅어질 때 뭉치에서 가닥으로 풀림 */float er=vn(vQ*2.1+vR*3.+vF*1.5)*.65+vn(vQ*5.3-vF*2.+vR*7.)*.35;er+=(vn(vQ*11.-vF*3.+vR)-.5)*.22;float th=.10+vF*.55;float a=t.a*smoothstep(th,th+.42,er+t.a*.16)*vA*fl*smoothstep(2.,26.,distance(vW,cameraPosition));n=normalize(n+(er-.5)*vec3(1.1,1.5,.8));vec3 v=-fw;float bk=pow(max(dot(v,uSun),0.),3.);vec3 L=uSunC*(max(dot(n,uSun)*.6+.4,0.)*.40+bk*.42*(1.-t.a*.6))*(.55+.75*er)+amb(n)*1.05+flash(vW,n)*.8;vec3 cl=haze(vC*L,vW);o=vec4(cl*a,a);}
       else if(vK<1.5){float a=t.a*vA;float h=clamp(t.b*1.2-vF*.55,0.,1.);vec3 cl=mix(vec3(1.1,.10,.012),vec3(3.6,1.35,.22),h)*vC;o=vec4(cl*a*1.5*fl,a*.25*fl);}
-      else{float a=smoothstep(.15,.9,t.a*(.6+t.b*.7))*vA*smoothstep(-.3,.4,vW.y);vec3 L=uSunC*(max(dot(n,uSun)*.5+.5,0.)*.45)+amb(n)*1.1;o=vec4(haze(vC*L,vW)*a,a);}}`});
+      else{float a=smoothstep(.2,.75,t.a*(.35+1.1*vn(vQ*vec2(5.5,2.6)+vR*5.-vec2(0.,vF*2.))))*vA*smoothstep(-.3,.4,vW.y);vec3 L=uSunC*(max(dot(n,uSun)*.5+.5,0.)*.45)+amb(n)*1.1;o=vec4(haze(vC*L,vW)*a,a);}}`});
     const me=new T.Mesh(a.g,m);me.frustumCulled=false;me.renderOrder=5;this.g.add(me);
     // 날아가는 것: jP 시작점,때 jV 속도,날아가는 시간 jS 길이,굵기,중력,종류(0화살 1불화살 2쇠공 3대장군전 4총알빛)
     const b=this.b=mk([700,1500,2600][q],['jP','jV','jS']);const m2=mat({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,vertexShader:COMMON+`in vec4 jP,jV,jS;out vec2 vQ;out vec3 vW;flat out float vK;void main(){float t=uT-jP.w;if(t<0.||t>jV.w){gl_Position=vec4(9.,9.,9.,1.);return;}vec3 g=vec3(0.,-jS.z,0.);vec3 p=jP.xyz+jV.xyz*t+.5*g*t*t,v=normalize(jV.xyz+g*t);vec3 c=normalize(cameraPosition-p);vec3 s=normalize(cross(v,c));float D=distance(cameraPosition,p);float w=max(jS.y,D*.0011);vec3 q=p+v*position.x*jS.x*.5+s*position.y*w;vQ=position.xy;vW=q;vK=jS.w;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`,
@@ -28,7 +28,7 @@ export class FX{
   flush(){for(const o of[this.a,this.b]){if(o.hi<0)continue;for(const a of o.A){a.addUpdateRange(o.lo*4,(o.hi-o.lo+1)*4);a.needsUpdate=true;}o.lo=1e9;o.hi=-1;}}
   clear(){for(const o of[this.a,this.b]){for(const a of o.A){a.array.fill(-1e4);a.needsUpdate=true;}o.lo=0;o.hi=o.A[0].count-1;}}
   // ---- 묶음 효과 ----
-  muzzle(x,y,z,dx,dz,big,vx,vz,dl){const R=Math.random,n=[4,7,11][this.q];this.p(x+dx*1.4,y,z+dz*1.4,vx,0,vz,.12,big?4.2:2.8,big?6:4,3,[4.5,2.4,.8],1,dl);this.p(x+dx*2.2,y,z+dz*2.2,dx*9+vx,0,dz*9+vz,.2,.7,2.4,1,[1.6,1.4,1.1],.9,dl);
+  muzzle(x,y,z,dx,dz,big,vx,vz,dl){const R=Math.random,n=[4,7,11][this.q];this.p(x+dx*1.4,y,z+dz*1.4,vx,0,vz,.12,big?3.2:2.2,big?4.6:3.1,3,[3.4,1.6,.45],1,dl);this.p(x+dx*2.2,y,z+dz*2.2,dx*9+vx,0,dz*9+vz,.2,.7,2.4,1,[1.6,1.4,1.1],.9,dl);
     for(let i=0;i<n;i++){const s=3+R()*(big?26:19)*(1-i/n*.3),g=.62+R()*.14;this.p(x+dx*1.2,y,z+dz*1.2,dx*s+vx+(R()-.5)*3.4,(R()-.25)*2.2,dz*s+vz+(R()-.5)*3.4,6+R()*7,.7,(big?9.5:7)*(.7+R()*.6),0,[g,g*.985,g*.96],.40,dl);}}
   splash(x,z,s,wake){const R=Math.random,n=[7,14,24][this.q];for(let i=0;i<n;i++){const a=R()*6.283,q=R();this.p(x+Math.cos(a)*s*.3,.1,z+Math.sin(a)*s*.3,Math.cos(a)*s*(.4+q),s*(3.2+R()*5.6)*(1-q*.45),Math.sin(a)*s*(.4+q),1.25+R()*.75,s*.35,s*(1.2+R()),2,[.95,1,1],.72);}
     for(let i=0;i<n/3;i++){const a=R()*6.283;this.p(x,.3,z,Math.cos(a)*s*1.6,s*.8,Math.sin(a)*s*1.6,2.4,s*.7,s*2.8,0,[.9,.95,.97],.22);}wake?.add(x,z,s*4,.9);}

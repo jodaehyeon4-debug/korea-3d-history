@@ -1,16 +1,16 @@
 <!doctype html><html lang=ko><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>명량 1597</title><meta name="claude:search" content="명량해전을 3D로 재현하는 한국사 시뮬레이션. 1597년 울돌목에서 조선 배 13척이 일본 배 133척을 막아선 날을 기록 순서대로 보고, 조건을 바꿔 결과를 견주고, 직접 배를 지휘한다. 판옥선과 세키부네, 물살 방향과 세기, 포연과 바다를 사실적으로 보여 주는 해전 시뮬레이터이자 수업 자료."><link rel=stylesheet href=app.css></head><body>
-<canvas id=cv></canvas><div id=labels></div><div id=vig></div>
-<div id=load><div class=lt>명량</div><div class=bar><i></i></div><p id=lm>울돌목을 펼치는 중</p></div>
-<main id=title hidden><h1>명량</h1><p class=sub>1597년 9월 16일, 울돌목. 13척이 133척을 막아선 날</p>
-<nav><button data-m=hist><b>그날 보기</b><span>기록을 따라 8분 30초</span></button><button data-m=what><b>만약에</b><span>조건을 바꿔 결과 견주기</span></button><button data-m=cmd><b>내가 지휘하기</b><span>13척을 이끌고 물살이 바뀔 때까지</span></button></nav>
+<canvas id=cv></canvas><div id=vig></div><div id=labels></div>
+<div id=load><div class=lt role=img aria-label="명량"></div><div class=bar><i></i></div><p id=lm>울돌목을 펼치는 중</p></div>
+<main id=title hidden><h1 aria-label="명량"></h1><p class=sub>1597년 9월 16일, 울돌목.<br>13척이 133척을 막아선 날</p>
+<nav><button data-m=hist class=big><b>그날 보기</b></button><div><button data-m=what><b>만약에</b></button><button data-m=cmd><b>내가 지휘하기</b></button></div></nav>
 <div class=foot><button id=src class=lk>자료와 추정</button><button id=opt class=lk>화면 설정</button><button class="lk fs">전체 화면</button></div></main>
 <div id=hud hidden>
-<div id=top><button id=home class=ic aria-label="처음 화면으로">나가기</button><div id=clk><b>오전 10:00</b><span>1597년 9월 16일</span></div></div>
-<div id=tide><svg viewBox="-60 -60 120 120" aria-hidden=true><circle r=52 class=r1 /><g id=ndl><path d="M0-40 L13-10 L5-12 L5 36 L-5 36 L-5-12 L-13-10Z"/></g><text y=-43>북</text></svg><div><b id=tv>8.0노트</b><span id=tw>일본 배를 밀어 줌</span></div></div>
-<div id=cnt><div class=j><b id=nj>13</b><span>조선</span></div><div class=w><b id=nw>133</b><span>일본</span></div></div>
-<div id=chap></div><div id=cap><p></p><small></small></div>
+<div id=top><button id=home class=ic aria-label="처음 화면으로"><svg class=i viewBox="0 0 24 24" aria-hidden=true><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg></button><div id=clk><b>오전 10:00</b><span>1597년 9월 16일</span></div></div>
+<div id=cnt><div class=j><span>조선</span><b id=nj>13</b><i id=mj></i></div><div class=w><i id=mw></i><b id=nw>133</b><span>일본</span></div></div>
+<div id=tide><div><b id=tv>8.0노트</b><span id=tw>일본 배를 밀어 줌</span></div><svg viewBox="-50 -50 100 100" aria-hidden=true><circle r=44 class=r1 /><g id=ndl><path d="M0-36 L15-6 L5-11 L4 34 L-4 34 L-5-11 L-15-6Z"/></g><text y=-49>북</text></svg></div>
+<div id=chap><p></p></div><div id=cap><p></p><small></small></div>
 <div id=card hidden></div><div id=obj hidden></div><div id=fleet hidden></div><div id=cmds hidden></div>
-<div id=bar><button id=play class=pb aria-label="멈춤">멈춤</button><button id=spd class=pb>1배</button><div id=tl></div><button id=camb class=pb>자동 카메라</button><button id=flow class=pb>물살 보기</button><button id=tts class=pb>읽어 주기</button><button id=snd class=pb>소리 끔</button><button class="pb fs">전체 화면</button></div>
+<div id=bar><button id=play class="pb"><svg class=i viewBox="0 0 24 24" aria-hidden=true><path d="M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12"/><path d="M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12"/></svg><span>멈춤</span></button><button id=spd class=pb><b>1</b><span>빠르기</span></button><div id=tl></div><button id=camb class="pb"><svg class=i viewBox="0 0 24 24" aria-hidden=true><path d="M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4"/><path d="M3 8a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -8"/></svg><span>자동 카메라</span></button><button id=flow class="pb"><svg class=i viewBox="0 0 24 24" aria-hidden=true><path d="M3 7c3 -2 6 -2 9 0s6 2 9 0"/><path d="M3 17c3 -2 6 -2 9 0s6 2 9 0"/><path d="M3 12c3 -2 6 -2 9 0s6 2 9 0"/></svg><span>물살 보기</span></button><button id=tts class="pb"><svg class=i viewBox="0 0 24 24" aria-hidden=true><path d="M8 9h8"/><path d="M8 13h6"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12"/></svg><span>읽어 주기</span></button><button id=snd class="pb"><svg class=i viewBox="0 0 24 24" aria-hidden=true><path d="M15 8a5 5 0 0 1 1.912 4.934m-1.377 2.602a5 5 0 0 1 -.535 .464"/><path d="M17.7 5a9 9 0 0 1 2.362 11.086m-1.676 2.299a9 9 0 0 1 -.686 .615"/><path d="M9.069 5.054l.431 -.554a.8 .8 0 0 1 1.5 .5v2m0 4v8a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l1.294 -1.664"/><path d="M3 3l18 18"/></svg><span>소리</span></button><button id=fsb class="pb fs"><svg class=i viewBox="0 0 24 24" aria-hidden=true><path d="M4 8v-2a2 2 0 0 1 2 -2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2 -2v-2"/></svg><span>전체 화면</span></button></div>
 </div>
 <div id=dlg hidden><div class=box></div></div>
 <script type=module src=app.js></script></body></html>
